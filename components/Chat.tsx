@@ -150,7 +150,7 @@ export default function Chat({ messages, loading, status, onSend, onStop, onRetr
           const brief = m.role === "user" ? splitBrief(rawText) : { text: rawText, host: null };
           const refHost = brief.host;
           // The list of photo addresses is for the AI only: show "N photos" instead.
-          const pics = m.role === "user" ? splitImagesMessage(brief.text) : { text: brief.text, count: 0 };
+          const pics = m.role === "user" ? splitImagesMessage(brief.text) : { text: brief.text, count: 0, logo: false };
           const extra = [pics.count > 0 ? `${pics.count} of my photos` : "", pics.logo ? "my logo" : ""].filter(Boolean).join(" + ");
           const text = extra ? `${pics.text}\n📷 ${extra}` : pics.text;
           // The live answer bubble stays hidden while only the progress steps are needed.
