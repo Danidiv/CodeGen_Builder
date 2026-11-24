@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { TEMPLATES } from "@/lib/templates";
 import type { Attachment } from "@/lib/attachments";
 import ChatInput from "./ChatInput";
+import { splitImagesMessage } from "@/lib/imageLib";
 import GenerationSteps from "./GenerationSteps";
 import { TEMPLATE_ICONS } from "./icons";
 import { splitBrief } from "@/lib/urlRef";
@@ -29,6 +30,8 @@ type Props = {
   onTemplate: (id: string) => void;
   styleId: string;
   onStyle: (id: string) => void;
+  /** Opens "My images". Missing = the button is not shown. */
+  onOpenImages?: () => void;
 };
 
 /**
@@ -100,7 +103,7 @@ function cleanText(s: string): string {
   return s.replace(/⚠️\s*/g, "").replace(/^⏹\s*/, "");
 }
 
-export default function Chat({ messages, loading, status, onSend, onStop, onRetry, onTemplate, styleId, onStyle }: Props) {
+export default function Chat({ messages, loading, status, onSend, onStop, onRetry, onTemplate, styleId, onStyle, onOpenImages }: Props) {
   const [input, setInput] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
 
@@ -144,7 +147,12 @@ export default function Chat({ messages, loading, status, onSend, onStop, onRetr
           const att = m.role === "user" ? m.content.match(/\n📎 ([\s\S]+)$/) : null;
           const rawText = att ? m.content.slice(0, att.index) : m.content;
           // Hidden analysis of a reference website: show only a small "Read: host" chip.
-          const { text, host: refHost } = m.role === "user" ? splitBrief(rawText) : { text: rawText, host: null };
+          const brief = m.role === "user" ? splitBrief(rawText) : { text: rawText, host: null };
+          const refHost = brief.host;
+          // The list of photo addresses is for the AI only: show "N photos" instead.
+          const pics = m.role === "user" ? splitImagesMessage(brief.text) : { text: brief.text, count: 0 };
+          const extra = [pics.count > 0 ? `${pics.count} of my photos` : "", pics.logo ? "my logo" : ""].filter(Boolean).join(" + ");
+          const text = extra ? `${pics.text}\n📷 ${extra}` : pics.text;
           // The live answer bubble stays hidden while only the progress steps are needed.
           const pending = m.role === "assistant" && !m.content && i === lastIndex && loading;
           return (
@@ -201,6 +209,7 @@ export default function Chat({ messages, loading, status, onSend, onStop, onRetr
           onStop={onStop}
           styleId={styleId}
           onStyle={onStyle}
+          onOpenImages={onOpenImages}
         />
       </div>
     </div>

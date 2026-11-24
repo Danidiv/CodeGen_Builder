@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUp, FileText, Paperclip, Square, X } from "lucide-react";
+import { ArrowUp, FileText, ImagePlus, Paperclip, Square, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { Attachment, MAX_IMAGES, MAX_TEXT_FILES, readAttachment } from "@/lib/attachments";
 import StyleDropdown from "./StyleDropdown";
@@ -19,12 +19,14 @@ type Props = {
   textareaRef?: RefObject<HTMLTextAreaElement>;
   /** Open the style menu downwards (when the box is near the top of the screen). */
   menuDown?: boolean;
+  /** Opens "My images" (upload photos, ZIP or PDF). Not shown when missing (local mode). */
+  onOpenImages?: () => void;
 };
 
 const MAX_HEIGHT = 200;
 
 /** Auto-growing prompt box: Enter sends, Shift+Enter = new line. */
-export default function ChatInput({ value, onChange, loading, onSend, onStop, styleId, onStyle, large, textareaRef, menuDown }: Props) {
+export default function ChatInput({ value, onChange, loading, onSend, onStop, styleId, onStyle, large, textareaRef, menuDown, onOpenImages }: Props) {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachError, setAttachError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -151,6 +153,11 @@ export default function ChatInput({ value, onChange, loading, onSend, onStop, st
         <IconButton label="Attach a text file or reference image (you can also paste an image)" disabled={loading} onClick={() => fileRef.current?.click()} tip={menuDown ? "down" : "up"}>
           <Paperclip size={16} />
         </IconButton>
+        {onOpenImages && (
+          <IconButton label="My images: upload photos, a ZIP or a PDF for your site" disabled={loading} onClick={onOpenImages} tip={menuDown ? "down" : "up"}>
+            <ImagePlus size={16} />
+          </IconButton>
+        )}
         <StyleDropdown styleId={styleId} onStyle={onStyle} up={!menuDown} />
         <div className="ml-auto">
           {loading ? (

@@ -27,6 +27,8 @@ import { classifyIntent, smallTalkReply } from "@/lib/intent";
 import { hasImageRefs, resolveImages, type Fetcher } from "@/lib/imageRefs";
 import PublishBar from "@/components/PublishBar";
 import FeedbackModal from "@/components/FeedbackModal";
+import UploadPanel from "@/components/UploadPanel";
+import { useImagesMessage } from "@/lib/imageLib";
 import LimitPrompt from "@/components/LimitPrompt";
 import type { Attachment } from "@/lib/attachments";
 import { TEMPLATES, getTemplate } from "@/lib/templates";
@@ -636,6 +638,7 @@ export default function Home() {
   // Admins get a link to the dashboard; everybody else never sees it (the database decides, not this page).
   const [isAdmin, setIsAdmin] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [imagesOpen, setImagesOpen] = useState(false);
   useEffect(() => {
     const sb = supabase;
     if (!sb || !userId) {
@@ -1309,6 +1312,7 @@ export default function Home() {
                 onTemplate={handleTemplate}
                 styleId={styleId}
                 onStyle={changeStyle}
+                onOpenImages={supabase && userId && projectId ? () => setImagesOpen(true) : undefined}
               />
               </div>
             </section>
@@ -1404,6 +1408,19 @@ export default function Home() {
       )}
 
       {supabase && <FeedbackModal sb={supabase} open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />}
+      {supabase && userId && projectId && imagesOpen && (
+        <UploadPanel
+          sb={supabase}
+          userId={userId}
+          projectId={projectId}
+          onClose={() => setImagesOpen(false)}
+          onUse={(list, extra, logo) => {
+            setImagesOpen(false);
+            // The label makes this a build request (not small talk) and names the version in the history.
+            void handleSend(useImagesMessage(list, extra, logo), logo && list.length === 0 ? "Added my logo" : "Added my photos");
+          }}
+        />
+      )}
       {supabase && projectId && (
         <InboxDrawer sb={supabase} projectId={projectId} projectName={projectName} open={inboxOpen} onClose={() => setInboxOpen(false)} />
       )}

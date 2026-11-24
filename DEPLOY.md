@@ -52,3 +52,8 @@ Supabase -> Authentication -> URL Configuration:
 - **"Please sign in first" right after login**: the Supabase URL/key variables are missing or wrong in Vercel. Fix them and press Redeploy.
 - **Changed a variable?** Variables only apply to the NEXT deploy: Deployments -> ... -> Redeploy.
 - **Update the app later**: replace the files, then `git add . && git commit -m "update" && git push`. Vercel deploys by itself.
+
+
+## Image library (optional feature)
+
+Run `supabase/images.sql` once in the Supabase SQL Editor, then `notify pgrst, 'reload schema';`. Without it the "My images" button shows a message that it is not set up.

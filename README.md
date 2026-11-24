@@ -229,3 +229,21 @@ The app starts in the browser (login check), so the first HTML used to say only 
 ## Published sites for link checkers and previews
 
 `/s/[id]` is now a server page: it reads the site, puts the title, a description, a share image (first photo) and the visible text of the site (`lib/siteSeo.ts`, read from the source code) into the first HTML, then the browser runs the live site as before. No SQL change. The page is not cached, so unpublish/block works at once. Sites are read with the public anon function `get_published_site`, nothing else.
+
+## My images (upload photos, ZIP or PDF)
+
+Chat box -> picture button opens **My images**. The user uploads photos, a ZIP of photos (up to 250 MB) or a PDF (each page becomes a picture, first 60 pages). Everything is read and shrunk in the browser (long side 1600 px, WebP, under 5 MB), then stored in the public Supabase bucket `user-images` under `<user id>/<project id>/`. "Use in my site" sends the chosen pictures (first 40) with their web addresses to the AI (`USER IMAGES` block, shown in the chat as "N of my photos").
+
+- **Run `supabase/images.sql` once** (bucket, per-user folder rules, space limit: 100 MB free / 1 GB Pro, banned users cannot upload). Then `notify pgrst, 'reload schema';`
+- ZIP limits: 5000 entries, 40 MB per picture, 1.5 GB unpacked, 300 pictures per upload. SVG (logo, drawing, 1 MB at most) is never stored as SVG: the browser draws it through an <img> (no scripts run) as a sharp transparent WebP, 1200 px on the long side.
+- RAR is not supported yet (the panel asks for a ZIP). The ZIP is read with JSZip (whole file in memory while open, so very big ZIPs need a computer with enough RAM); PDF pages use pdf.js from jsDelivr.
+- Files: `lib/imageLib.ts` (rules), `lib/importImages.ts` (upload run), `lib/archive.ts` (browser readers), `lib/userImages.ts` (storage), `components/UploadPanel.tsx`.
+
+Tested in real Chromium (Playwright): ZIP reading (junk entries skipped, 41 MB entry skipped, >5000 entries refused, no pictures -> message), PDF pages (pdf.js v6 as a stand-in; the app loads v3.11.174 from jsDelivr), SVG drawing (script in the SVG does not run, transparent background kept) and shrinking (4000x2000 -> 1600x800, small ones not enlarged, fake .jpg refused).
+
+## Logo from a PDF ("Make logo")
+
+In **My images**: upload the PDF (each page becomes a picture, drawn at up to 2400 px), select the page with the logo and press **Make logo**. The empty edges are trimmed automatically; the user can drag a box around the logo, choose what to do with the white page (remove around the logo / everywhere / keep) and sees a preview on a light and on a dark place. Saving stores a small new picture (`logo-...webp`) and remembers it as the project's logo (browser storage, `lib/logoStore.ts`). "Use in my site" then adds a `LOGO:` line to the request: the AI must put it top left in the header and in the footer, never crop, stretch or recolour it, and it is told whether the logo is dark, light or fine on both (WCAG contrast, `lib/imageEdit.ts`).
+
+Limits: a logo drawn as vectors in the PDF becomes a picture (sharp up to about 2400 px, not infinite zoom). The auto-trim cuts to everything that is not background, so a stray page number on the same page makes the box bigger: drag a box by hand. The logo is stored per browser, not in the account.
+Tested in real Chromium with the panel and dialog rendered by React (fake storage): auto-trim, dragging, click resets, preview, saving, solid colours stay solid, transparent corners, the `LOGO:` message.
