@@ -22,7 +22,8 @@ export const maxDuration = 120;
  * A random "design DNA" for the FIRST build of a project only: the project is still the empty starter,
  * no style was picked, no reference image was attached, and the full (not the compact) prompt is used.
  */
-function dnaFor(files: Record<string, string>, style: unknown, attachments: { kind: string }[], system: string): string {
+function dnaFor(files: Record<string, string>, style: unknown, attachments: { kind: string }[], system: string, request = ""): string {
+  if (request.includes("EXACT COPY OF WEBSITE")) return "";
   if (getStyle(style)?.prompt) return "";
   if (files["/App.tsx"] !== DEFAULT_FILES["/App.tsx"]) return "";
   if (attachments.some((a) => a.kind === "image")) return "";
@@ -79,7 +80,7 @@ export async function POST(req: Request) {
         .slice(-8)
         .filter((m) => typeof m.content === "string" && (m.role === "user" || m.role === "assistant"))
         .map((m) => ({ role: m.role, content: m.content.slice(0, 1500) }))
-    : [{ role: "user", content: buildUserPrompt(messages, files, getStyle(body.style)?.prompt ?? "", attachments, dnaFor(files, body.style, attachments, gen.system)) }];
+    : [{ role: "user", content: buildUserPrompt(messages, files, getStyle(body.style)?.prompt ?? "", attachments, dnaFor(files, body.style, attachments, gen.system, messages[messages.length - 1]?.content ?? "")) }];
 
   const provider = (process.env.LLM_PROVIDER || "anthropic").toLowerCase();
   const encoder = new TextEncoder();

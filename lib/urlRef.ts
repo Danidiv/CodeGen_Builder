@@ -23,6 +23,6 @@ export function splitBrief(content: string): { text: string; brief: string | nul
   const i = content.indexOf(BRIEF_SEP);
   if (i < 0) return { text: content, brief: null, host: null };
   const brief = content.slice(i + BRIEF_SEP.length);
-  const host = brief.match(/^REFERENCE WEBSITE \(([^)]+)\)/)?.[1] ?? null;
+  const host = brief.match(/^(?:REFERENCE WEBSITE|EXACT COPY OF WEBSITE) \(([^)]+)\)/)?.[1] ?? null;
   return { text: content.slice(0, i), brief, host };
 }

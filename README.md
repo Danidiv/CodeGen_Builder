@@ -247,3 +247,10 @@ In **My images**: upload the PDF (each page becomes a picture, drawn at up to 24
 
 Limits: a logo drawn as vectors in the PDF becomes a picture (sharp up to about 2400 px, not infinite zoom). The auto-trim cuts to everything that is not background, so a stray page number on the same page makes the box bigger: drag a box by hand. The logo is stored per browser, not in the account.
 Tested in real Chromium with the panel and dialog rendered by React (fake storage): auto-trim, dragging, click resets, preview, saving, solid colours stay solid, transparent corners, the `LOGO:` message.
+
+
+## Rebuild same (client's own website)
+
+Paste the site link and say it should be the same, for example `https://example.com same to same banao` (words such as same, exact, clone, rebuild, copy, bilkul waisa hi work).
+`/api/inspect` then runs in exact mode (`lib/siteCopy.ts`): it reads every heading, paragraph, button, link, form field and image address of that page in order, plus theme colours and fonts, and the AI is told to rebuild it word for word with the original images. Without those words the old inspiration-only brief is used.
+Limits: one page per message (paste each page link in turn), no backend (shops, logins, payment), no animations or custom fonts that are not Google fonts, and pages that build themselves with JavaScript give little text (attach screenshots with the paperclip). Use it only for websites the user owns or has permission for.

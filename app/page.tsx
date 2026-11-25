@@ -34,6 +34,7 @@ import type { Attachment } from "@/lib/attachments";
 import { TEMPLATES, getTemplate } from "@/lib/templates";
 import { isMultiSiteRequest } from "@/lib/siteTypes";
 import { BRIEF_SEP, extractUrl } from "@/lib/urlRef";
+import { wantsExactCopy } from "@/lib/siteCopy";
 import { MAX_VERSIONS, Version, makeVersion } from "@/lib/versions";
 import { supabase } from "@/lib/supabase";
 import { buildMeta, track } from "@/lib/track";
@@ -1039,7 +1040,7 @@ export default function Home() {
     if (refUrl) {
       setMessages([...baseMessages, { role: "user", content: text }, { role: "assistant", content: "" }]);
       setLoading(true);
-      setStatus("Reading the website...");
+      setStatus(wantsExactCopy(text) ? "Reading every part of the website..." : "Reading the website...");
       let failure = "Could not read that website.";
       try {
         const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -1051,7 +1052,7 @@ export default function Home() {
           method: "POST",
           headers,
           signal: controller.signal,
-          body: JSON.stringify({ url: refUrl }),
+          body: JSON.stringify({ url: refUrl, exact: wantsExactCopy(text) }),
         });
         const info = res.ok
           ? ((await res.json()) as { ok?: boolean; brief?: string; error?: string })

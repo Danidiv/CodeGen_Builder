@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/serverAuth";
 import { FetchBlocked, fetchPublicText } from "@/lib/safeFetch";
 import { analyzeHtml, buildBrief } from "@/lib/siteBrief";
+import { buildCopyBrief } from "@/lib/siteCopy";
 
 export const runtime = "nodejs";
 
@@ -33,9 +34,11 @@ export async function POST(req: Request) {
   if (limited(who)) return Response.json({ ok: false, error: "Too many website reads this hour. Try again later." });
 
   let url = "";
+  let exact = false;
   try {
-    const body = (await req.json()) as { url?: unknown };
+    const body = (await req.json()) as { url?: unknown; exact?: unknown };
     url = typeof body.url === "string" ? body.url.slice(0, 2000) : "";
+    exact = body.exact === true;
   } catch {
     return Response.json({ ok: false, error: "Bad request." }, { status: 400 });
   }
@@ -50,7 +53,9 @@ export async function POST(req: Request) {
     const links = [...page.body.matchAll(/<link\b[^>]*rel=["']stylesheet["'][^>]*>/gi)]
       .map((m) => m[0].match(/href=["']([^"']+)["']/i)?.[1])
       .filter((h): h is string => !!h && !/fonts\.googleapis/i.test(h))
-      .slice(0, 2);
+      // WordPress pages list many plugin sheets: the page's own and theme sheets hold the colours and fonts.
+      .sort((a, b) => Number(/elementor\/css|post-\d|global|theme|style\.css/i.test(b)) - Number(/elementor\/css|post-\d|global|theme|style\.css/i.test(a)))
+      .slice(0, exact ? 5 : 2);
     let css = "";
     for (const href of links) {
       try {
@@ -59,6 +64,10 @@ export async function POST(req: Request) {
       } catch {
         // a missing stylesheet is fine
       }
+    }
+    if (exact) {
+      const brief = buildCopyBrief(page.body, page.url, css);
+      return Response.json({ ok: true, brief, host: base.hostname.replace(/^www\./, "") });
     }
     const info = analyzeHtml(page.body, base.hostname.replace(/^www\./, ""), css);
     return Response.json({ ok: true, brief: buildBrief(info), host: info.host, jsHeavy: info.jsHeavy });
