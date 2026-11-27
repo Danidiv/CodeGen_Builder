@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { BrandMark } from "./Brand";
 
 export default function AuthForm() {
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
@@ -58,7 +59,10 @@ export default function AuthForm() {
         className="w-full max-w-sm space-y-4 card p-6"
       >
         <div>
-          <h1 className="text-lg font-semibold">NEXA AI</h1>
+          <div className="mb-3 flex items-center gap-3">
+            <BrandMark size={40} />
+            <h1 className="text-lg font-semibold">NEXA AI</h1>
+          </div>
           <p className="mt-1 text-sm text-white/60">
             {mode === "signin" ? "Sign in to open your projects." : mode === "signup" ? "Create an account to save your projects." : "Enter your email and we send you a link to choose a new password."}
           </p>

@@ -7,6 +7,7 @@ import {
   Layers, LayoutDashboard, Link2, MessageSquare, RefreshCw, ScrollText, Search, Shapes, Sparkles, Users,
 } from "lucide-react";
 import { supabase } from "@/lib/supabase";
+import { BrandMark } from "@/components/Brand";
 import {
   adminCall, fmtDate, nf, pct,
   type DayRow, type Features, type FeedbackRow, type HeatRow, type LogRow, type Overview, type ReportRow, type SiteRow, type TypeRow, type UserRow,
@@ -875,7 +876,7 @@ export default function AdminPage() {
         <aside className="ad-side" aria-label="Admin menu">
           <div className="ad-logo">
             <span className="ad-mark" aria-hidden>
-              <Sparkles size={16} />
+              <BrandMark size={30} />
             </span>
             <b>NEXA</b>
             <span>Admin</span>

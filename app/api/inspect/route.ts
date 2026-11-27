@@ -35,10 +35,12 @@ export async function POST(req: Request) {
 
   let url = "";
   let exact = false;
+  let existing = false;
   try {
-    const body = (await req.json()) as { url?: unknown; exact?: unknown };
+    const body = (await req.json()) as { url?: unknown; exact?: unknown; existing?: unknown };
     url = typeof body.url === "string" ? body.url.slice(0, 2000) : "";
     exact = body.exact === true;
+    existing = body.existing === true;
   } catch {
     return Response.json({ ok: false, error: "Bad request." }, { status: 400 });
   }
@@ -66,7 +68,7 @@ export async function POST(req: Request) {
       }
     }
     if (exact) {
-      const brief = buildCopyBrief(page.body, page.url, css);
+      const brief = buildCopyBrief(page.body, page.url, css, 12000, existing);
       return Response.json({ ok: true, brief, host: base.hostname.replace(/^www\./, "") });
     }
     const info = analyzeHtml(page.body, base.hostname.replace(/^www\./, ""), css);

@@ -292,7 +292,7 @@ export function wantsExactCopy(text: string): boolean {
 }
 
 /** The hidden message part that is sent to the AI together with the request. */
-export function buildCopyBrief(html: string, pageUrl: string, css = "", maxChars = 12000): string {
+export function buildCopyBrief(html: string, pageUrl: string, css = "", maxChars = 12000, existing = false): string {
   const base = new URL(pageUrl);
   const host = base.hostname.replace(/^www\./, "");
   const info = analyzeHtml(html, host, css);
@@ -321,6 +321,13 @@ export function buildCopyBrief(html: string, pageUrl: string, css = "", maxChars
     "The user OWNS this website and wants it rebuilt as the SAME website, not a new design. " +
       "This overrides PREMIUM LOOK, DESIGN DNA, any DESIGN STYLE and every rule about writing original copy."
   );
+  if (existing) {
+    L.push(
+      "THE PROJECT ALREADY CONTAINS A REBUILT PAGE OF THIS SITE. Keep it exactly as it is and ADD the page below as a NEW page of the same app: " +
+        "put it in its own file (for example /pages/About.tsx), switch pages with a simple useState in /App.tsx (no router library), share the same header and footer, " +
+        "and make the menu items of pages that now exist switch pages instead of leaving the site. The rules below apply to the new page."
+    );
+  }
   L.push(
     [
       "RULES FOR THIS REBUILD:",

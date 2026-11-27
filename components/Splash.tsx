@@ -1,3 +1,5 @@
+import { BrandMark } from "./Brand";
+
 /**
  * Shown while the app starts (checking the login). It is part of the first HTML the server sends, so a
  * visitor that does not run JavaScript (a link checker, an AI assistant, a crawler) reads what NEXA AI is
@@ -6,6 +8,7 @@
 export default function Splash() {
   return (
     <main className="flex h-screen flex-col items-center justify-center gap-3 p-6 text-center">
+      <BrandMark size={44} />
       <h1 className="text-xl font-semibold text-white">NEXA AI</h1>
       <p className="max-w-sm text-sm text-white/60">Describe an app or website, get working code and a live preview.</p>
       <p role="status" className="text-xs text-white/40">

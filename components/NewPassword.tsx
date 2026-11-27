@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import { BrandMark } from "./Brand";
 
 /** Shown after the person clicked the link in the "reset password" email. */
 export default function NewPassword({ onDone }: { onDone: () => void }) {
@@ -41,6 +42,7 @@ export default function NewPassword({ onDone }: { onDone: () => void }) {
     <main className="flex min-h-screen items-center justify-center p-4">
       <form onSubmit={submit} className="card w-full max-w-sm space-y-4 p-6">
         <div>
+          <BrandMark size={38} className="mb-3" />
           <h1 className="text-lg font-semibold">Choose a new password</h1>
           <p className="mt-1 text-sm text-white/60">After this you are signed in.</p>
         </div>

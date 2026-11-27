@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Code2, Eye, Inbox, LogOut, MessageSquare, Plus, ShieldCheck, User } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
+import { BrandMark } from "./Brand";
 import UsageBar, { usageLevel } from "./UsageBar";
 import { IconButton, useDismiss } from "./ui";
 import { THEMES } from "./themes";
@@ -77,9 +78,7 @@ export default function Header({ projectSlot, showTools, tab, onTab, publishSlot
             <ArrowLeft size={16} />
           </IconButton>
         )}
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-btn border border-line bg-white/10" aria-hidden>
-          <Code2 size={16} />
-        </span>
+        <BrandMark size={32} className="shrink-0" />
         <span className="hidden text-sm font-semibold lg:block">NEXA AI</span>
         <span className="hidden h-4 w-px bg-line lg:block" aria-hidden />
         {projectSlot}

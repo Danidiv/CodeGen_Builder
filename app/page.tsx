@@ -33,7 +33,7 @@ import LimitPrompt from "@/components/LimitPrompt";
 import type { Attachment } from "@/lib/attachments";
 import { TEMPLATES, getTemplate } from "@/lib/templates";
 import { isMultiSiteRequest } from "@/lib/siteTypes";
-import { BRIEF_SEP, extractUrl } from "@/lib/urlRef";
+import { BRIEF_SEP, extractUrl, splitBrief } from "@/lib/urlRef";
 import { wantsExactCopy } from "@/lib/siteCopy";
 import { MAX_VERSIONS, Version, makeVersion } from "@/lib/versions";
 import { supabase } from "@/lib/supabase";
@@ -871,13 +871,13 @@ export default function Home() {
   }
 
   /** Loads a ready-made template as the current app (undo is possible in History). */
-  async function handleTemplate(id: string) {
-    if (loading) return;
+  async function handleTemplate(id: string): Promise<boolean> {
+    if (loading) return false;
     const tpl = getTemplate(id);
-    if (!tpl) return;
+    if (!tpl) return false;
     const isFresh = files["/App.tsx"] === DEFAULT_FILES["/App.tsx"];
     if (!isFresh && !window.confirm("Replace the current app with the " + tpl.name + " template? You can undo it in History.")) {
-      return;
+      return false;
     }
     setLoading(true); // blocks other actions while the photos are being found
     let withReal = tpl.files;
@@ -901,6 +901,15 @@ export default function Home() {
     setSettledTick((n) => n + 1);
     attemptsRef.current = 0;
     armedRef.current = false;
+    return true;
+  }
+
+  async function selectHomeTemplate(id: string) {
+    try {
+      if (await handleTemplate(id)) setView("project");
+    } catch (err) {
+      window.alert("Could not load the template: " + errMsg(err));
+    }
   }
 
   /** Asks the server for real photos for keywords (Pexels). Empty list = none found (placeholders are used). */
@@ -1037,10 +1046,22 @@ export default function Home() {
     // to the AI together with the request, and hidden in the chat).
     let sentText = text;
     const refUrl = !versionLabel && !text.includes(BRIEF_SEP) ? extractUrl(text) : null;
+    // A project that is already an exact copy of a site: a link to the SAME site adds that page, it never starts a new design.
+    let copyHost: string | null = null;
+    if (refUrl) {
+      const earlier = baseMessages.find((m) => m.role === "user" && m.content.includes("EXACT COPY OF WEBSITE"));
+      copyHost = earlier ? splitBrief(earlier.content).host : null;
+      try {
+        if (copyHost && new URL(refUrl).hostname.replace(/^www\./, "") !== copyHost) copyHost = null;
+      } catch {
+        copyHost = null;
+      }
+    }
+    const exactRead = !!refUrl && (!!copyHost || wantsExactCopy(text));
     if (refUrl) {
       setMessages([...baseMessages, { role: "user", content: text }, { role: "assistant", content: "" }]);
       setLoading(true);
-      setStatus(wantsExactCopy(text) ? "Reading every part of the website..." : "Reading the website...");
+      setStatus(exactRead ? "Reading every part of the website..." : "Reading the website...");
       let failure = "Could not read that website.";
       try {
         const headers: Record<string, string> = { "Content-Type": "application/json" };
@@ -1052,7 +1073,7 @@ export default function Home() {
           method: "POST",
           headers,
           signal: controller.signal,
-          body: JSON.stringify({ url: refUrl, exact: wantsExactCopy(text) }),
+          body: JSON.stringify({ url: refUrl, exact: exactRead, existing: !!copyHost }),
         });
         const info = res.ok
           ? ((await res.json()) as { ok?: boolean; brief?: string; error?: string })
@@ -1282,6 +1303,7 @@ export default function Home() {
           onStop={handleStop}
           styleId={styleId}
           onStyle={changeStyle}
+          onTemplate={(id) => void selectHomeTemplate(id)}
           projects={
             cloud
               ? projects.filter((x) => x.name !== DEFAULT_PROJECT_NAME || (x.id === projectId && !isEmpty))
